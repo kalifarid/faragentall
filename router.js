@@ -1,130 +1,101 @@
-const OPENROUTER_MODELS = [
-  "openrouter/free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen-2.5-coder-32b-instruct:free",
-  "google/gemma-3-27b-it:free"
-];
+const { askSmartAI } = require("./router");
 
-async function callGemini(systemPrompt, userPrompt) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("GEMINI_API_KEY yoxdur");
+const LANGUAGE_DISCIPLINE = [
+  "Yalnız təmiz, təbii, səlis və orfoqrafik cəhətdən qüsursuz Azərbaycan dilində yaz.",
+  "Hərfləri və sözləri düzgün yaz (ə, ğ, ş, ç, ö, ü, ı hərflərinə ciddi əməl et).",
+  "Süni, şablon, təkrarlanan və boş giriş/çıxış cümlələri yazma.",
+  "İstifadəçi hansı dildə soruşursa, əsas termin və kodları qorumaqla izah və mətni aydın, konkret və yüksək keyfiyyətdə təqdim et."
+].join(" ");
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: `Sistem Rolu: ${systemPrompt}\n\nTapşırıq: ${userPrompt}` }]
-          }
-        ]
-      })
-    }
+async function runFarAgentAllStream(goal, onEvent) {
+  const cleanGoal = String(goal || "").trim();
+  const emit = (payload) => {
+    if (typeof onEvent === "function") onEvent(payload);
+  };
+
+  emit({
+    type: "stage_start",
+    stage: 1,
+    totalStages: 3,
+    title: "Memar"
+  });
+
+  const planRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Memarısan.",
+      "Tapşırığın məqsədini dəqiqləşdir və qısa, konkret, səhvsiz icra strukturu qur.",
+      LANGUAGE_DISCIPLINE
+    ].join(" "),
+    cleanGoal
   );
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini xətası (${res.status}): ${errText}`);
-  }
+  emit({
+    type: "stage_done",
+    stage: 1,
+    totalStages: 3,
+    title: "Memar",
+    model: planRes.model,
+    content: planRes.text
+  });
 
-  const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini boş cavab qaytardı");
-  return { text, model: "Gemini 2.5 Flash" };
+  emit({
+    type: "stage_start",
+    stage: 2,
+    totalStages: 3,
+    title: "Qurucu"
+  });
+
+  const buildRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Qurucususan.",
+      "Memarın strukturuna əsasən tapşırığı tam, dəqiq və yüksək keyfiyyətlə icra et.",
+      "Kod yazılırsa, tam işlək və səliqəli kod ver; mətn/plan/ssenari yazılırsa, aydın, dolğun və praktiki yaz.",
+      LANGUAGE_DISCIPLINE
+    ].join(" "),
+    `Tapşırıq:\n${cleanGoal}\n\nStruktur:\n${planRes.text}`
+  );
+
+  emit({
+    type: "stage_done",
+    stage: 2,
+    totalStages: 3,
+    title: "Qurucu",
+    model: buildRes.model,
+    content: buildRes.text
+  });
+
+  emit({
+    type: "stage_start",
+    stage: 3,
+    totalStages: 3,
+    title: "Cilalayıcı"
+  });
+
+  const polishRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Cilalayıcısısan.",
+      "Qurucunun hazırladığı işi yoxla, bütün orfoqrafik, qrammatik və məntiqi qüsurları aradan qaldır, hissələri vahid və axıcı yekun nəticə kimi birləşdir.",
+      "Modelləri müqayisə etmə və aralıq hesabat tonu işlətmə. Birbaşa yüksək keyfiyyətli, tamamlanmış yekun nəticəni təqdim et.",
+      LANGUAGE_DISCIPLINE
+    ].join(" "),
+    `Tapşırıq:\n${cleanGoal}\n\nHazırlanan nəticə:\n${buildRes.text}`
+  );
+
+  emit({
+    type: "stage_done",
+    stage: 3,
+    totalStages: 3,
+    title: "Cilalayıcı",
+    model: polishRes.model,
+    content: polishRes.text
+  });
+
+  emit({
+    type: "final",
+    finalAnswer: polishRes.text
+  });
+
+  return polishRes.text;
 }
 
-async function callGroq(systemPrompt, userPrompt) {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) throw new Error("GROQ_API_KEY yoxdur");
-
-  const models = ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "llama-3.1-8b-instant"];
-  let lastErr = "";
-
-  for (const model of models) {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${key}`
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ]
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content;
-      if (text) return { text, model: `Groq (${model})` };
-    } else {
-      lastErr = `${model} -> ${res.status}`;
-    }
-  }
-  throw new Error(`Groq xətası: ${lastErr}`);
-}
-
-async function callOpenRouter(systemPrompt, userPrompt) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error("OPENROUTER_API_KEY yoxdur");
-
-  let lastErr = "";
-  for (const model of OPENROUTER_MODELS) {
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${key}`,
-        "HTTP-Referer": "https://faragentall.onrender.com",
-        "X-Title": "FARAGENTALL"
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ]
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content;
-      if (text) return { text, model: `OpenRouter (${model})` };
-    } else {
-      lastErr = `${model} -> ${res.status}`;
-    }
-  }
-  throw new Error(`OpenRouter xətası: ${lastErr}`);
-}
-
-async function askSmartAI(systemPrompt, userPrompt) {
-  const errors = [];
-
-  try {
-    return await callGemini(systemPrompt, userPrompt);
-  } catch (e) {
-    errors.push(e.message);
-  }
-
-  try {
-    return await callGroq(systemPrompt, userPrompt);
-  } catch (e) {
-    errors.push(e.message);
-  }
-
-  try {
-    return await callOpenRouter(systemPrompt, userPrompt);
-  } catch (e) {
-    errors.push(e.message);
-  }
-
-  throw new Error("Bütün provayderlərdə limit/xəta baş verdi: " + errors.join(" | "));
-}
-
-module.exports = { askSmartAI };
+module.exports = { runFarAgentAllStream };
