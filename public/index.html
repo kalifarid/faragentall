@@ -3,140 +3,590 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FARAGENTALL</title>
+  <title>FARAGENTALL — Canlı Komanda Axını</title>
   <style>
+    :root {
+      --bg: #090d16;
+      --panel: rgba(17, 24, 39, 0.85);
+      --panel-2: rgba(15, 23, 42, 0.95);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
-      padding: 24px;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.12), transparent 35%),
+        var(--bg);
+      padding: 28px 18px 60px;
     }
-    .container {
-      max-width: 900px;
+
+    .wrap {
+      max-width: 980px;
       margin: 0 auto;
     }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101d;
+      font-size: 16px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
     h1 {
-      margin: 0 0 6px 0;
-      font-size: 28px;
-      color: #58a6ff;
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0.3px;
     }
-    p.sub {
-      margin: 0 0 20px 0;
-      color: #8b949e;
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
     }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6);
+      animation: pulse 1.5s infinite;
+    }
+
+    .dot.done {
+      background: var(--ok);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .composer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
     textarea {
       width: 100%;
-      box-sizing: border-box;
-      min-height: 110px;
+      min-height: 104px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: var(--panel-2);
+      color: var(--text);
       padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #30363d;
-      background: #161b22;
-      color: #e6edf3;
-      font-size: 15px;
+      font-size: 14.5px;
+      line-height: 1.55;
       resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    button {
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-top: 12px;
-      padding: 12px 24px;
-      border: none;
-      border-radius: 10px;
-      background: #238636;
-      color: #fff;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    button:disabled {
-      opacity: 0.6;
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    button.primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button.primary:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
-    .card {
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
       margin-top: 20px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 16px;
     }
-    .badge {
-      display: inline-block;
-      background: #21262d;
-      color: #79c0ff;
-      padding: 4px 10px;
-      border-radius: 6px;
+
+    @media (max-width: 720px) {
+      .pipeline { grid-template-columns: 1fr; }
+    }
+
+    .step-node {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .step-node.running {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .step-node.completed {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .step-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .step-node.running .step-badge {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+
+    .step-node.completed .step-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .step-why {
       font-size: 12px;
-      margin-bottom: 10px;
+      color: var(--muted);
+      line-height: 1.45;
     }
-    pre {
-      white-space: pre-wrap;
-      word-wrap: break-word;
+
+    .stream-feed {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      animation: fadeSlide 0.28s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .meta-tag {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .why-line {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent);
+      padding: 8px 11px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+
+    pre.stream-text {
       margin: 0;
-      font-family: Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 14px;
     }
-    .error {
-      color: #ff7b72;
-      background: #2b1517;
-      border-color: #f85149;
+
+    .final-card {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+    }
+
+    .btn-ghost {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    iframe.preview-frame {
+      width: 100%;
+      height: 360px;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .error-box {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(127, 29, 29, 0.25);
+      color: #fecaca;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>FARAGENTALL</h1>
-    <p class="sub">Tək əmr ver: agentlər planlasın, icra etsin, yoxlasın və yekun nəticəni versin.</p>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">FA</div>
+        <div>
+          <h1>FARAGENTALL</h1>
+          <p class="subtitle">Komanda axını: Planlama → Qurma → Cilalama və canlı icra görünüşü</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Hazırdır</span>
+      </div>
+    </div>
 
-    <textarea id="promptInput" placeholder="Nə etmək istəyirsən? Məsələn: Şahmat məşqi üçün 7 günlük plan və sadə veb səhifə kodu hazırla..."></textarea>
-    <button id="runBtn" onclick="runTask()">İşi Başlat</button>
+    <div class="composer">
+      <textarea id="promptInput" placeholder="Tapşırığını yaz (məsələn: Kursantlar üçün dərs cədvəli və tapşırıq izləmə səhifəsinin təmiz HTML+CSS+JS kodunu və istifadə qaydasını hazırla)..."></textarea>
+      <div class="actions">
+        <span class="hint">Modellər müqayisə olunmur — birləşib tək yekun nəticə hazırlayır.</span>
+        <button id="runBtn" class="primary" onclick="startStream()">İşi Başlat</button>
+      </div>
+    </div>
 
-    <div id="outputArea"></div>
+    <div class="pipeline">
+      <div id="node-1" class="step-node">
+        <div class="step-head">
+          <span>1. Memar</span>
+          <span id="badge-1" class="step-badge">Gözləyir</span>
+        </div>
+        <div id="why-1" class="step-why">Tapşırığı analiz edib icra planı quracaq.</div>
+      </div>
+
+      <div id="node-2" class="step-node">
+        <div class="step-head">
+          <span>2. Qurucu</span>
+          <span id="badge-2" class="step-badge">Gözləyir</span>
+        </div>
+        <div id="why-2" class="step-why">Plan əsasında real kodu və ya məzmunu yaradacaq.</div>
+      </div>
+
+      <div id="node-3" class="step-node">
+        <div class="step-head">
+          <span>3. Cilalayıcı</span>
+          <span id="badge-3" class="step-badge">Gözləyir</span>
+        </div>
+        <div id="why-3" class="step-why">Səhvləri düzəldib tək yekun nəticəni təqdim edəcək.</div>
+      </div>
+    </div>
+
+    <div id="feed" class="stream-feed"></div>
   </div>
 
   <script>
-    async function runTask() {
+    let latestFinalText = "";
+
+    function setStatus(mode, label) {
+      const dot = document.getElementById("statusDot");
+      const txt = document.getElementById("statusText");
+      dot.className = "dot" + (mode ? " " + mode : "");
+      txt.textContent = label;
+    }
+
+    function resetSteps() {
+      latestFinalText = "";
+      for (let i = 1; i <= 3; i++) {
+        const node = document.getElementById("node-" + i);
+        const badge = document.getElementById("badge-" + i);
+        node.className = "step-node";
+        badge.textContent = "Gözləyir";
+      }
+      document.getElementById("feed").innerHTML = "";
+    }
+
+    function setStepState(stage, state, whyText) {
+      const node = document.getElementById("node-" + stage);
+      const badge = document.getElementById("badge-" + stage);
+      const why = document.getElementById("why-" + stage);
+      if (!node || !badge) return;
+
+      node.className = "step-node " + state;
+      if (state === "running") badge.textContent = "İşləyir...";
+      if (state === "completed") badge.textContent = "Tamamlandı";
+      if (whyText && why) why.textContent = whyText;
+    }
+
+    function typeTextLive(el, fullText) {
+      return new Promise((resolve) => {
+        const len = fullText.length;
+        if (!len) {
+          el.textContent = "";
+          return resolve();
+        }
+        let i = 0;
+        const chunkSize = len > 1800 ? 36 : len > 700 ? 18 : 8;
+        const interval = setInterval(() => {
+          i = Math.min(len, i + chunkSize);
+          el.textContent = fullText.slice(0, i);
+          if (i >= len) {
+            clearInterval(interval);
+            resolve();
+          }
+        }, 16);
+      });
+    }
+
+    function extractHtml(text) {
+      const fenced = text.match(/```html\s*([\s\S]*?)```/i);
+      if (fenced && fenced[1]) return fenced[1].trim();
+      const docMatch = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      if (docMatch) return docMatch[0].trim();
+      return null;
+    }
+
+    function togglePreview(containerId, htmlCode) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      const existing = host.querySelector("iframe.preview-frame");
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      const iframe = document.createElement("iframe");
+      iframe.className = "preview-frame";
+      iframe.sandbox = "allow-scripts";
+      iframe.srcdoc = htmlCode;
+      host.appendChild(iframe);
+    }
+
+    async function startStream() {
       const prompt = document.getElementById("promptInput").value.trim();
       const btn = document.getElementById("runBtn");
-      const out = document.getElementById("outputArea");
+      const feed = document.getElementById("feed");
 
       if (!prompt) {
         alert("Əvvəlcə tapşırıq yaz.");
         return;
       }
 
+      resetSteps();
       btn.disabled = true;
-      btn.textContent = "Agentlər işləyir...";
-      out.innerHTML = '<div class="card"><pre>Planlayıcı → İcraçı → Yoxlayıcı agentlər işləyir. Gözlə...</pre></div>';
+      btn.textContent = "Komanda işləyir...";
+      setStatus("active", "Canlı axın gedir");
+
+      const stageCards = {};
 
       try {
-        const res = await fetch("/api/run", {
+        const res = await fetch("/api/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt })
         });
-        const data = await res.json();
 
-        if (!res.ok || data.error) {
-          throw new Error(data.error || "Xəta baş verdi");
+        if (!res.ok || !res.body) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || "Server cavab vermədi.");
         }
 
-        let html = `<div class="card">
-          <div class="badge">YEKUN HAZIR NƏTİCƏ</div>
-          <pre>${escapeHtml(data.finalAnswer)}</pre>
-        </div>`;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-        html += `<h3 style="margin-top:24px; color:#8b949e;">Agentlərin Arxa Plan Dialoqu</h3>`;
-        for (const item of data.logs) {
-          html += `<div class="card">
-            <div class="badge">${escapeHtml(item.agent)} — ${escapeHtml(item.model)}</div>
-            <pre>${escapeHtml(item.output)}</pre>
-          </div>`;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const lines = part.split("\n");
+            for (const line of lines) {
+              if (!line.startsWith("data: ")) continue;
+              const raw = line.slice(6).trim();
+              if (!raw || raw === "{}") continue;
+
+              const evt = JSON.parse(raw);
+
+              if (evt.type === "stage_start") {
+                setStepState(evt.stage, "running", evt.why);
+                setStatus("active", `${evt.stage}/3: ${evt.title} işləyir`);
+
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                  <div class="card-top">
+                    <span class="card-title">${evt.stage}. ${evt.title}</span>
+                    <span class="meta-tag">Aktiv mərhələ</span>
+                  </div>
+                  <div class="why-line"><strong>Niyə bu mərhələ?</strong> ${escapeHtml(evt.why)}</div>
+                  <pre class="stream-text">Hazırlanır...</pre>
+                `;
+                feed.appendChild(card);
+                stageCards[evt.stage] = card;
+              }
+
+              if (evt.type === "stage_done") {
+                setStepState(evt.stage, "completed", evt.why);
+                const card = stageCards[evt.stage];
+                if (card) {
+                  const tag = card.querySelector(".meta-tag");
+                  if (tag) tag.textContent = `Mühərrik: ${evt.model}`;
+                  const pre = card.querySelector("pre.stream-text");
+                  await typeTextLive(pre, evt.content || "");
+                }
+              }
+
+              if (evt.type === "final") {
+                latestFinalText = evt.finalAnswer || "";
+                const finalCard = document.createElement("div");
+                finalCard.className = "card final-card";
+                finalCard.id = "finalResultCard";
+
+                const htmlSnippet = extractHtml(latestFinalText);
+
+                finalCard.innerHTML = `
+                  <div class="card-top">
+                    <span class="card-title">Yekun Hazır Nəticə</span>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      ${htmlSnippet ? `<button class="btn-ghost" id="previewBtn">Saytı Canlı Göstər</button>` : ""}
+                      <span class="meta-tag">Tamamlandı</span>
+                    </div>
+                  </div>
+                  <div class="why-line"><strong>Nəticə:</strong> Komandanın birləşdirilmiş, yoxlanılmış və birbaşa istifadəyə verilən cavabı.</div>
+                  <pre class="stream-text" id="finalPre"></pre>
+                `;
+                feed.appendChild(finalCard);
+
+                if (htmlSnippet) {
+                  document.getElementById("previewBtn").addEventListener("click", () => {
+                    togglePreview("finalResultCard", htmlSnippet);
+                  });
+                }
+
+                await typeTextLive(document.getElementById("finalPre"), latestFinalText);
+                setStatus("done", "Tamamlandı");
+              }
+
+              if (evt.type === "error") {
+                throw new Error(evt.error);
+              }
+            }
+          }
         }
-
-        out.innerHTML = html;
       } catch (err) {
-        out.innerHTML = `<div class="card error"><pre>Xəta: ${escapeHtml(err.message)}</pre></div>`;
+        setStatus("", "Xəta baş verdi");
+        const errCard = document.createElement("div");
+        errCard.className = "card error-box";
+        errCard.innerHTML = `<pre class="stream-text" style="background:transparent;border:none;color:#fecaca;">Xəta: ${escapeHtml(err.message)}</pre>`;
+        feed.appendChild(errCard);
       } finally {
         btn.disabled = false;
         btn.textContent = "İşi Başlat";
@@ -147,7 +597,8 @@
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
   </script>
 </body>
