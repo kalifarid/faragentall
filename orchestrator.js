@@ -1,10 +1,9 @@
 const { askSmartAI } = require("./router");
 
-const LANGUAGE_DISCIPLINE = [
-  "Yalnız təmiz, təbii, səlis və orfoqrafik cəhətdən qüsursuz Azərbaycan dilində yaz.",
-  "Hərfləri və sözləri düzgün yaz (ə, ğ, ş, ç, ö, ü, ı hərflərinə ciddi əməl et).",
-  "Süni, şablon, təkrarlanan və boş giriş/çıxış cümlələri yazma.",
-  "İstifadəçi hansı dildə soruşursa, əsas termin və kodları qorumaqla izah və mətni aydın, konkret və yüksək keyfiyyətdə təqdim et."
+const STRICT_AZ_RULE = [
+  "Cavabı təmiz, axıcı, mənalı və orfoqrafik cəhətdən düzgün Azərbaycan dilində yaz.",
+  "Ə, ğ, ş, ç, ö, ü, ı hərflərini düzgün işlət, hərf və söz səhvi buraxma.",
+  "Boş, uzadılmış və şablon cümlələr yazma; birbaşa konkret, faydalı və yüksək keyfiyyətli nəticə ver."
 ].join(" ");
 
 async function runFarAgentAllStream(goal, onEvent) {
@@ -13,18 +12,20 @@ async function runFarAgentAllStream(goal, onEvent) {
     if (typeof onEvent === "function") onEvent(payload);
   };
 
+  // Mərhələ 1: Qurucu — planı dərhal qurur və əsas nəticəni/kodu yazır
   emit({
     type: "stage_start",
     stage: 1,
-    totalStages: 3,
-    title: "Memar"
+    totalStages: 2,
+    title: "Qurucu"
   });
 
-  const planRes = await askSmartAI(
+  const buildRes = await askSmartAI(
     [
-      "Sən FARAGENTALL komandasının Memarısan.",
-      "Tapşırığın məqsədini dəqiqləşdir və qısa, konkret, səhvsiz icra strukturu qur.",
-      LANGUAGE_DISCIPLINE
+      "Sən FARAGENTALL sisteminin aparıcı Qurucu mühəndis və yaradıcı icraçısısan.",
+      "İstifadəçinin tapşırığını ən yüksək keyfiyyətdə, dərin və praktik şəkildə icra et.",
+      "Kod, sayt, plan, ssenari və ya həll istənildikdə yarımçıq buraxmadan tam, aydın və tətbiq oluna bilən nəticə hazırla.",
+      STRICT_AZ_RULE
     ].join(" "),
     cleanGoal
   );
@@ -32,59 +33,34 @@ async function runFarAgentAllStream(goal, onEvent) {
   emit({
     type: "stage_done",
     stage: 1,
-    totalStages: 3,
-    title: "Memar",
-    model: planRes.model,
-    content: planRes.text
-  });
-
-  emit({
-    type: "stage_start",
-    stage: 2,
-    totalStages: 3,
-    title: "Qurucu"
-  });
-
-  const buildRes = await askSmartAI(
-    [
-      "Sən FARAGENTALL komandasının Qurucususan.",
-      "Memarın strukturuna əsasən tapşırığı tam, dəqiq və yüksək keyfiyyətlə icra et.",
-      "Kod yazılırsa, tam işlək və səliqəli kod ver; mətn/plan/ssenari yazılırsa, aydın, dolğun və praktiki yaz.",
-      LANGUAGE_DISCIPLINE
-    ].join(" "),
-    `Tapşırıq:\n${cleanGoal}\n\nStruktur:\n${planRes.text}`
-  );
-
-  emit({
-    type: "stage_done",
-    stage: 2,
-    totalStages: 3,
+    totalStages: 2,
     title: "Qurucu",
     model: buildRes.model,
     content: buildRes.text
   });
 
+  // Mərhələ 2: Cilalayıcı — keyfiyyəti artırır, səhvləri düzəldir, yekunlaşdırır
   emit({
     type: "stage_start",
-    stage: 3,
-    totalStages: 3,
+    stage: 2,
+    totalStages: 2,
     title: "Cilalayıcı"
   });
 
   const polishRes = await askSmartAI(
     [
-      "Sən FARAGENTALL komandasının Cilalayıcısısan.",
-      "Qurucunun hazırladığı işi yoxla, bütün orfoqrafik, qrammatik və məntiqi qüsurları aradan qaldır, hissələri vahid və axıcı yekun nəticə kimi birləşdir.",
-      "Modelləri müqayisə etmə və aralıq hesabat tonu işlətmə. Birbaşa yüksək keyfiyyətli, tamamlanmış yekun nəticəni təqdim et.",
-      LANGUAGE_DISCIPLINE
+      "Sən FARAGENTALL sisteminin keyfiyyət və yekunlaşdırma üzrə baş redaktorusan.",
+      "Verilmiş işi daha güclü, aydın, səliqəli və qüsursuz hala gətir.",
+      "Orfoqrafiyanı və cümlə quruluşunu cilala, zəif və ya qeyri-dəqiq yerləri gücləndir, tək vahid yekun nəticə təqdim et.",
+      STRICT_AZ_RULE
     ].join(" "),
-    `Tapşırıq:\n${cleanGoal}\n\nHazırlanan nəticə:\n${buildRes.text}`
+    `Əsas tapşırıq:\n${cleanGoal}\n\nHazırlanan material:\n${buildRes.text}`
   );
 
   emit({
     type: "stage_done",
-    stage: 3,
-    totalStages: 3,
+    stage: 2,
+    totalStages: 2,
     title: "Cilalayıcı",
     model: polishRes.model,
     content: polishRes.text
