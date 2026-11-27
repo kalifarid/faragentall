@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FARAGENTALL</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 28px;
+      color: #58a6ff;
+    }
+    p.sub {
+      margin: 0 0 20px 0;
+      color: #8b949e;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 110px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #e6edf3;
+      font-size: 15px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 12px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: #238636;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .card {
+      margin-top: 20px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #21262d;
+      color: #79c0ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin: 0;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .error {
+      color: #ff7b72;
+      background: #2b1517;
+      border-color: #f85149;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>FARAGENTALL</h1>
+    <p class="sub">Tək əmr ver: agentlər planlasın, icra etsin, yoxlasın və yekun nəticəni versin.</p>
+
+    <textarea id="promptInput" placeholder="Nə etmək istəyirsən? Məsələn: Şahmat məşqi üçün 7 günlük plan və sadə veb səhifə kodu hazırla..."></textarea>
+    <button id="runBtn" onclick="runTask()">İşi Başlat</button>
+
+    <div id="outputArea"></div>
+  </div>
+
+  <script>
+    async function runTask() {
+      const prompt = document.getElementById("promptInput").value.trim();
+      const btn = document.getElementById("runBtn");
+      const out = document.getElementById("outputArea");
+
+      if (!prompt) {
+        alert("Əvvəlcə tapşırıq yaz.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Agentlər işləyir...";
+      out.innerHTML = '<div class="card"><pre>Planlayıcı → İcraçı → Yoxlayıcı agentlər işləyir. Gözlə...</pre></div>';
+
+      try {
+        const res = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Xəta baş verdi");
+        }
+
+        let html = `<div class="card">
+          <div class="badge">YEKUN HAZIR NƏTİCƏ</div>
+          <pre>${escapeHtml(data.finalAnswer)}</pre>
+        </div>`;
+
+        html += `<h3 style="margin-top:24px; color:#8b949e;">Agentlərin Arxa Plan Dialoqu</h3>`;
+        for (const item of data.logs) {
+          html += `<div class="card">
+            <div class="badge">${escapeHtml(item.agent)} — ${escapeHtml(item.model)}</div>
+            <pre>${escapeHtml(item.output)}</pre>
+          </div>`;
+        }
+
+        out.innerHTML = html;
+      } catch (err) {
+        out.innerHTML = `<div class="card error"><pre>Xəta: ${escapeHtml(err.message)}</pre></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "İşi Başlat";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
