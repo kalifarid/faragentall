@@ -3,484 +3,646 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FARAGENTALL — Canlı Komanda Axını</title>
+  <title>FARAGENTALL</title>
   <style>
     :root {
-      --bg: #090d16;
-      --panel: rgba(17, 24, 39, 0.85);
-      --panel-2: rgba(15, 23, 42, 0.95);
+      --bg: #070b14;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-strong: rgba(10, 16, 30, 0.92);
       --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --cyan: #38bdf8;
+      --violet: #818cf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.12), transparent 35%),
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 90% 15%, rgba(129, 140, 248, 0.14), transparent 60%),
         var(--bg);
-      padding: 28px 18px 60px;
+      padding: 28px 16px 40px;
+      display: flex;
+      flex-direction: column;
     }
 
-    .wrap {
-      max-width: 980px;
+    .app-shell {
+      width: 100%;
+      max-width: 1020px;
       margin: 0 auto;
+      flex: 1;
     }
 
-    .topbar {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
-    .brand {
+    .brand-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #04101f;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.5px;
       display: grid;
       place-items: center;
-      font-weight: 800;
-      color: #06101d;
-      font-size: 16px;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.25);
     }
 
-    h1 {
+    .brand-title {
       margin: 0;
-      font-size: 21px;
-      letter-spacing: 0.3px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
 
-    .subtitle {
-      margin: 2px 0 0;
+    .brand-sub {
+      margin: 3px 0 0;
       font-size: 13px;
       color: var(--muted);
     }
 
-    .status-pill {
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
       font-size: 12.5px;
-      color: var(--muted);
+      font-weight: 600;
+      color: #e2e8f0;
+      backdrop-filter: blur(12px);
     }
 
-    .dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #64748b;
     }
 
-    .dot.active {
-      background: var(--accent);
-      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6);
-      animation: pulse 1.5s infinite;
+    .pulse-dot.live {
+      background: var(--cyan);
+      animation: livePulse 1.3s infinite;
     }
 
-    .dot.done {
-      background: var(--ok);
+    .pulse-dot.ok {
+      background: var(--emerald);
     }
 
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
-      70% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0); }
+    .pulse-dot.err {
+      background: var(--rose);
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
       100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
     }
 
-    .composer {
-      background: var(--panel);
+    .workspace {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.14);
     }
 
     textarea {
       width: 100%;
-      min-height: 104px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      background: var(--panel-2);
+      min-height: 112px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: var(--surface-strong);
       color: var(--text);
-      padding: 14px;
-      font-size: 14.5px;
-      line-height: 1.55;
+      padding: 15px;
+      font-size: 15px;
+      line-height: 1.6;
       resize: vertical;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     textarea:focus {
-      border-color: var(--accent);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
     }
 
-    .actions {
+    .controls {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
+      justify-content: space-between;
       gap: 12px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
 
-    .hint {
-      font-size: 12.5px;
+    .shortcut {
+      font-size: 12px;
       color: var(--muted);
     }
 
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06101d;
+    .btn-run {
       border: none;
-      border-radius: 11px;
-      padding: 11px 20px;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: 14.5px;
       font-weight: 700;
-      font-size: 14px;
+      color: #051120;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
     }
 
-    button.primary:hover:not(:disabled) {
+    .btn-run:hover:not(:disabled) {
       transform: translateY(-1px);
+      filter: brightness(1.06);
     }
 
-    button.primary:disabled {
+    .btn-run:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      transform: none;
     }
 
-    .pipeline {
+    .stage-track {
+      margin-top: 22px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-top: 20px;
     }
 
     @media (max-width: 720px) {
-      .pipeline { grid-template-columns: 1fr; }
+      .stage-track {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .step-node {
-      background: var(--panel);
+    .stage-box {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
-      transition: border-color 0.25s, transform 0.25s;
+      border-radius: 15px;
+      padding: 14px 16px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
-    .step-node.running {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    .stage-box.active {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
     }
 
-    .step-node.completed {
-      border-color: rgba(34, 197, 94, 0.45);
+    .stage-box.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--cyan));
+      background-size: 200% 100%;
+      animation: barMove 1.4s linear infinite;
     }
 
-    .step-head {
+    @keyframes barMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .stage-box.done {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .stage-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      gap: 8px;
       font-weight: 700;
-      margin-bottom: 5px;
+      font-size: 14px;
     }
 
-    .step-badge {
+    .stage-chip {
       font-size: 11px;
-      padding: 2px 8px;
+      font-weight: 600;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.14);
       color: var(--muted);
     }
 
-    .step-node.running .step-badge {
+    .stage-box.active .stage-chip {
       background: rgba(56, 189, 248, 0.18);
-      color: var(--accent);
+      color: var(--cyan);
     }
 
-    .step-node.completed .step-badge {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
+    .stage-box.done .stage-chip {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--emerald);
     }
 
-    .step-why {
+    .stage-model {
+      margin-top: 7px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.45;
+      min-height: 16px;
     }
 
-    .stream-feed {
-      margin-top: 20px;
+    .output-area {
+      margin-top: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .card {
-      background: var(--panel);
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
-      animation: fadeSlide 0.28s ease;
+      animation: riseIn 0.25s ease;
     }
 
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .card-top {
+    .panel-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
-    .card-title {
+    .panel-title {
+      font-size: 15.5px;
       font-weight: 700;
-      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .meta-tag {
-      font-size: 11.5px;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 8px;
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .why-line {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      background: rgba(56, 189, 248, 0.07);
-      border-left: 3px solid var(--accent);
-      padding: 8px 11px;
-      border-radius: 0 8px 8px 0;
-      margin-bottom: 12px;
-    }
-
-    pre.stream-text {
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13.5px;
-      line-height: 1.6;
+    .action-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       color: #e2e8f0;
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .final-card {
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
-    }
-
-    .btn-ghost {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 9px;
       padding: 6px 12px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    iframe.preview-frame {
+    .action-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .action-btn.accent {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    pre.code-stream {
+      margin: 0;
+      padding: 16px;
+      border-radius: 13px;
+      background: var(--surface-strong);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .final-panel {
+      border-color: var(--border-strong);
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55);
+    }
+
+    .live-preview {
       width: 100%;
-      height: 360px;
-      margin-top: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      height: 420px;
+      margin-top: 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
       background: #ffffff;
     }
 
-    .error-box {
-      border-color: rgba(239, 68, 68, 0.5);
-      background: rgba(127, 29, 29, 0.25);
-      color: #fecaca;
+    .error-panel {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(136, 19, 55, 0.25);
+      color: #ffe4e6;
+    }
+
+    .footer-credit {
+      width: 100%;
+      max-width: 1020px;
+      margin: 36px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo">FA</div>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand-box">
+        <div class="brand-mark">FA</div>
         <div>
-          <h1>FARAGENTALL</h1>
-          <p class="subtitle">Komanda axını: Planlama → Qurma → Cilalama və canlı icra görünüşü</p>
+          <h1 class="brand-title">FARAGENTALL</h1>
+          <p class="brand-sub">Vahid nəticə üçün birləşdirilmiş canlı icra mühiti</p>
         </div>
       </div>
-      <div class="status-pill">
-        <span id="statusDot" class="dot"></span>
-        <span id="statusText">Hazırdır</span>
-      </div>
-    </div>
 
-    <div class="composer">
-      <textarea id="promptInput" placeholder="Tapşırığını yaz (məsələn: Kursantlar üçün dərs cədvəli və tapşırıq izləmə səhifəsinin təmiz HTML+CSS+JS kodunu və istifadə qaydasını hazırla)..."></textarea>
-      <div class="actions">
-        <span class="hint">Modellər müqayisə olunmur — birləşib tək yekun nəticə hazırlayır.</span>
-        <button id="runBtn" class="primary" onclick="startStream()">İşi Başlat</button>
-      </div>
-    </div>
-
-    <div class="pipeline">
-      <div id="node-1" class="step-node">
-        <div class="step-head">
-          <span>1. Memar</span>
-          <span id="badge-1" class="step-badge">Gözləyir</span>
+      <div class="telemetry">
+        <div class="pill">
+          <span id="statusDot" class="pulse-dot"></span>
+          <span id="statusLabel">Hazırdır</span>
         </div>
-        <div id="why-1" class="step-why">Tapşırığı analiz edib icra planı quracaq.</div>
-      </div>
-
-      <div id="node-2" class="step-node">
-        <div class="step-head">
-          <span>2. Qurucu</span>
-          <span id="badge-2" class="step-badge">Gözləyir</span>
+        <div class="pill">
+          <span id="timerLabel">0.0s</span>
         </div>
-        <div id="why-2" class="step-why">Plan əsasında real kodu və ya məzmunu yaradacaq.</div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="presets">
+        <button class="preset-chip" onclick="usePreset('Müasir və səliqəli portfolio veb-səhifəsinin tam HTML, CSS və JavaScript kodunu tək faylda hazırla.')">Veb-səhifə kodu</button>
+        <button class="preset-chip" onclick="usePreset('Şahmat üzrə 7 günlük planlı məşq və təhlil proqramını aydın və strukturlu şəkildə hazırla.')">7 günlük məşq planı</button>
+        <button class="preset-chip" onclick="usePreset('Qısa və təsirli videoçarx üçün kadr-kadr ssenari, səsləndirmə mətni və vizual göstərişlər hazırla.')">Video ssenarisi</button>
       </div>
 
-      <div id="node-3" class="step-node">
-        <div class="step-head">
-          <span>3. Cilalayıcı</span>
-          <span id="badge-3" class="step-badge">Gözləyir</span>
+      <textarea id="promptInput" placeholder="Tapşırığını aydın şəkildə yaz..."></textarea>
+
+      <div class="controls">
+        <span class="shortcut">İpucu: Ctrl + Enter ilə dərhal başlat</span>
+        <button id="runBtn" class="btn-run" onclick="runPipeline()">İşi Başlat</button>
+      </div>
+    </section>
+
+    <section class="stage-track">
+      <div id="stage-1" class="stage-box">
+        <div class="stage-top">
+          <span>01 · Memar</span>
+          <span id="chip-1" class="stage-chip">Gözləyir</span>
         </div>
-        <div id="why-3" class="step-why">Səhvləri düzəldib tək yekun nəticəni təqdim edəcək.</div>
+        <div id="model-1" class="stage-model">Struktur və ardıcıllıq</div>
       </div>
-    </div>
 
-    <div id="feed" class="stream-feed"></div>
+      <div id="stage-2" class="stage-box">
+        <div class="stage-top">
+          <span>02 · Qurucu</span>
+          <span id="chip-2" class="stage-chip">Gözləyir</span>
+        </div>
+        <div id="model-2" class="stage-model">Kod və əsas məzmun</div>
+      </div>
+
+      <div id="stage-3" class="stage-box">
+        <div class="stage-top">
+          <span>03 · Cilalayıcı</span>
+          <span id="chip-3" class="stage-chip">Gözləyir</span>
+        </div>
+        <div id="model-3" class="stage-model">Dəqiqlik və yekun forma</div>
+      </div>
+    </section>
+
+    <section id="outputArea" class="output-area"></section>
   </div>
 
+  <footer class="footer-credit">Creted By Humbatzada Farid</footer>
+
   <script>
-    let latestFinalText = "";
+    let timerInterval = null;
+    let startTime = 0;
+    let finalOutputText = "";
 
-    function setStatus(mode, label) {
-      const dot = document.getElementById("statusDot");
-      const txt = document.getElementById("statusText");
-      dot.className = "dot" + (mode ? " " + mode : "");
-      txt.textContent = label;
+    function usePreset(text) {
+      const input = document.getElementById("promptInput");
+      input.value = text;
+      input.focus();
     }
 
-    function resetSteps() {
-      latestFinalText = "";
-      for (let i = 1; i <= 3; i++) {
-        const node = document.getElementById("node-" + i);
-        const badge = document.getElementById("badge-" + i);
-        node.className = "step-node";
-        badge.textContent = "Gözləyir";
+    document.getElementById("promptInput").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runPipeline();
       }
-      document.getElementById("feed").innerHTML = "";
+    });
+
+    function setHeaderState(dotClass, text) {
+      const dot = document.getElementById("statusDot");
+      const label = document.getElementById("statusLabel");
+      dot.className = "pulse-dot" + (dotClass ? " " + dotClass : "");
+      label.textContent = text;
     }
 
-    function setStepState(stage, state, whyText) {
-      const node = document.getElementById("node-" + stage);
-      const badge = document.getElementById("badge-" + stage);
-      const why = document.getElementById("why-" + stage);
-      if (!node || !badge) return;
-
-      node.className = "step-node " + state;
-      if (state === "running") badge.textContent = "İşləyir...";
-      if (state === "completed") badge.textContent = "Tamamlandı";
-      if (whyText && why) why.textContent = whyText;
+    function startTimer() {
+      stopTimer();
+      startTime = performance.now();
+      const timerEl = document.getElementById("timerLabel");
+      timerEl.textContent = "0.0s";
+      timerInterval = setInterval(() => {
+        const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+        timerEl.textContent = sec + "s";
+      }, 100);
     }
 
-    function typeTextLive(el, fullText) {
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetUI() {
+      finalOutputText = "";
+      document.getElementById("outputArea").innerHTML = "";
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById("stage-" + i).className = "stage-box";
+        document.getElementById("chip-" + i).className = "stage-chip";
+        document.getElementById("chip-" + i).textContent = "Gözləyir";
+      }
+      document.getElementById("model-1").textContent = "Struktur və ardıcıllıq";
+      document.getElementById("model-2").textContent = "Kod və əsas məzmun";
+      document.getElementById("model-3").textContent = "Dəqiqlik və yekun forma";
+    }
+
+    function updateStage(stage, state, modelName) {
+      const box = document.getElementById("stage-" + stage);
+      const chip = document.getElementById("chip-" + stage);
+      const modelEl = document.getElementById("model-" + stage);
+      if (!box || !chip) return;
+
+      box.className = "stage-box " + state;
+      chip.className = "stage-chip";
+      if (state === "active") {
+        chip.textContent = "İcra olunur";
+      } else if (state === "done") {
+        chip.textContent = "Hazırdır";
+      }
+      if (modelName && modelEl) {
+        modelEl.textContent = modelName;
+      }
+    }
+
+    function streamIntoElement(el, text) {
       return new Promise((resolve) => {
-        const len = fullText.length;
-        if (!len) {
+        const total = text.length;
+        if (!total) {
           el.textContent = "";
           return resolve();
         }
-        let i = 0;
-        const chunkSize = len > 1800 ? 36 : len > 700 ? 18 : 8;
-        const interval = setInterval(() => {
-          i = Math.min(len, i + chunkSize);
-          el.textContent = fullText.slice(0, i);
-          if (i >= len) {
-            clearInterval(interval);
+        let pos = 0;
+        const step = total > 2400 ? 48 : total > 900 ? 24 : 10;
+        const id = setInterval(() => {
+          pos = Math.min(total, pos + step);
+          el.textContent = text.slice(0, pos);
+          if (pos >= total) {
+            clearInterval(id);
             resolve();
           }
-        }, 16);
+        }, 14);
       });
     }
 
-    function extractHtml(text) {
-      const fenced = text.match(/```html\s*([\s\S]*?)```/i);
-      if (fenced && fenced[1]) return fenced[1].trim();
-      const docMatch = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
-      if (docMatch) return docMatch[0].trim();
+    function extractHtmlCode(text) {
+      const block = text.match(/```html\s*([\s\S]*?)```/i);
+      if (block && block[1]) return block[1].trim();
+      const rawHtml = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      if (rawHtml) return rawHtml[0].trim();
       return null;
     }
 
-    function togglePreview(containerId, htmlCode) {
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Kopyalandı";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      });
+    }
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleLivePreview(containerId, htmlCode) {
       const host = document.getElementById(containerId);
       if (!host) return;
-      const existing = host.querySelector("iframe.preview-frame");
+      const existing = host.querySelector("iframe.live-preview");
       if (existing) {
         existing.remove();
         return;
       }
-      const iframe = document.createElement("iframe");
-      iframe.className = "preview-frame";
-      iframe.sandbox = "allow-scripts";
-      iframe.srcdoc = htmlCode;
-      host.appendChild(iframe);
+      const frame = document.createElement("iframe");
+      frame.className = "live-preview";
+      frame.sandbox = "allow-scripts";
+      frame.srcdoc = htmlCode;
+      host.appendChild(frame);
     }
 
-    async function startStream() {
+    async function runPipeline() {
       const prompt = document.getElementById("promptInput").value.trim();
-      const btn = document.getElementById("runBtn");
-      const feed = document.getElementById("feed");
+      const runBtn = document.getElementById("runBtn");
+      const outputArea = document.getElementById("outputArea");
 
       if (!prompt) {
-        alert("Əvvəlcə tapşırıq yaz.");
+        document.getElementById("promptInput").focus();
         return;
       }
 
-      resetSteps();
-      btn.disabled = true;
-      btn.textContent = "Komanda işləyir...";
-      setStatus("active", "Canlı axın gedir");
+      resetUI();
+      runBtn.disabled = true;
+      runBtn.textContent = "İcra gedir...";
+      setHeaderState("live", "İşləyir");
+      startTimer();
 
-      const stageCards = {};
+      const panels = {};
 
       try {
         const res = await fetch("/api/stream", {
@@ -490,8 +652,8 @@
         });
 
         if (!res.ok || !res.body) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson.error || "Server cavab vermədi.");
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Sorğu icra edilə bilmədi.");
         }
 
         const reader = res.body.getReader();
@@ -503,11 +665,11 @@
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
-          const parts = buffer.split("\n\n");
-          buffer = parts.pop() || "";
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
 
-          for (const part of parts) {
-            const lines = part.split("\n");
+          for (const frame of frames) {
+            const lines = frame.split("\n");
             for (const line of lines) {
               if (!line.startsWith("data: ")) continue;
               const raw = line.slice(6).trim();
@@ -516,63 +678,74 @@
               const evt = JSON.parse(raw);
 
               if (evt.type === "stage_start") {
-                setStepState(evt.stage, "running", evt.why);
-                setStatus("active", `${evt.stage}/3: ${evt.title} işləyir`);
+                updateStage(evt.stage, "active");
+                setHeaderState("live", `${evt.title} işləyir`);
 
-                const card = document.createElement("div");
-                card.className = "card";
-                card.innerHTML = `
-                  <div class="card-top">
-                    <span class="card-title">${evt.stage}. ${evt.title}</span>
-                    <span class="meta-tag">Aktiv mərhələ</span>
+                const panel = document.createElement("div");
+                panel.className = "panel";
+                panel.innerHTML = `
+                  <div class="panel-head">
+                    <span class="panel-title">0${evt.stage} · ${escapeHtml(evt.title)}</span>
+                    <span class="pill" style="padding:4px 10px;font-size:11.5px;">Aktiv</span>
                   </div>
-                  <div class="why-line"><strong>Niyə bu mərhələ?</strong> ${escapeHtml(evt.why)}</div>
-                  <pre class="stream-text">Hazırlanır...</pre>
+                  <pre class="code-stream">...</pre>
                 `;
-                feed.appendChild(card);
-                stageCards[evt.stage] = card;
+                outputArea.appendChild(panel);
+                panels[evt.stage] = panel;
               }
 
               if (evt.type === "stage_done") {
-                setStepState(evt.stage, "completed", evt.why);
-                const card = stageCards[evt.stage];
-                if (card) {
-                  const tag = card.querySelector(".meta-tag");
-                  if (tag) tag.textContent = `Mühərrik: ${evt.model}`;
-                  const pre = card.querySelector("pre.stream-text");
-                  await typeTextLive(pre, evt.content || "");
+                updateStage(evt.stage, "done", evt.model);
+                const panel = panels[evt.stage];
+                if (panel) {
+                  const badge = panel.querySelector(".pill");
+                  if (badge) badge.textContent = evt.model || "Hazır";
+                  const pre = panel.querySelector("pre.code-stream");
+                  await streamIntoElement(pre, evt.content || "");
                 }
               }
 
               if (evt.type === "final") {
-                latestFinalText = evt.finalAnswer || "";
-                const finalCard = document.createElement("div");
-                finalCard.className = "card final-card";
-                finalCard.id = "finalResultCard";
+                finalOutputText = evt.finalAnswer || "";
+                const htmlCode = extractHtmlCode(finalOutputText);
 
-                const htmlSnippet = extractHtml(latestFinalText);
+                const finalPanel = document.createElement("div");
+                finalPanel.className = "panel final-panel";
+                finalPanel.id = "finalPanel";
 
-                finalCard.innerHTML = `
-                  <div class="card-top">
-                    <span class="card-title">Yekun Hazır Nəticə</span>
-                    <div style="display:flex; gap:8px; align-items:center;">
-                      ${htmlSnippet ? `<button class="btn-ghost" id="previewBtn">Saytı Canlı Göstər</button>` : ""}
-                      <span class="meta-tag">Tamamlandı</span>
+                finalPanel.innerHTML = `
+                  <div class="panel-head">
+                    <span class="panel-title">Yekun Nəticə</span>
+                    <div class="toolbar">
+                      ${htmlCode ? `<button class="action-btn accent" id="btnPreview">Canlı Önizləmə</button>` : ""}
+                      <button class="action-btn" id="btnCopy">Kopyala</button>
+                      <button class="action-btn" id="btnDownload">${htmlCode ? "HTML Yüklə" : "Mətni Yüklə"}</button>
                     </div>
                   </div>
-                  <div class="why-line"><strong>Nəticə:</strong> Komandanın birləşdirilmiş, yoxlanılmış və birbaşa istifadəyə verilən cavabı.</div>
-                  <pre class="stream-text" id="finalPre"></pre>
+                  <pre class="code-stream" id="finalStream"></pre>
                 `;
-                feed.appendChild(finalCard);
+                outputArea.appendChild(finalPanel);
 
-                if (htmlSnippet) {
-                  document.getElementById("previewBtn").addEventListener("click", () => {
-                    togglePreview("finalResultCard", htmlSnippet);
+                document.getElementById("btnCopy").addEventListener("click", (e) => {
+                  copyText(finalOutputText, e.currentTarget);
+                });
+
+                document.getElementById("btnDownload").addEventListener("click", () => {
+                  if (htmlCode) {
+                    downloadText("faragentall-output.html", htmlCode);
+                  } else {
+                    downloadText("faragentall-output.txt", finalOutputText);
+                  }
+                });
+
+                if (htmlCode) {
+                  document.getElementById("btnPreview").addEventListener("click", () => {
+                    toggleLivePreview("finalPanel", htmlCode);
                   });
                 }
 
-                await typeTextLive(document.getElementById("finalPre"), latestFinalText);
-                setStatus("done", "Tamamlandı");
+                await streamIntoElement(document.getElementById("finalStream"), finalOutputText);
+                setHeaderState("ok", "Tamamlandı");
               }
 
               if (evt.type === "error") {
@@ -582,14 +755,15 @@
           }
         }
       } catch (err) {
-        setStatus("", "Xəta baş verdi");
-        const errCard = document.createElement("div");
-        errCard.className = "card error-box";
-        errCard.innerHTML = `<pre class="stream-text" style="background:transparent;border:none;color:#fecaca;">Xəta: ${escapeHtml(err.message)}</pre>`;
-        feed.appendChild(errCard);
+        setHeaderState("err", "Xəta");
+        const errPanel = document.createElement("div");
+        errPanel.className = "panel error-panel";
+        errPanel.innerHTML = `<pre class="code-stream" style="background:transparent;border:none;color:inherit;">${escapeHtml(err.message)}</pre>`;
+        outputArea.appendChild(errPanel);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "İşi Başlat";
+        stopTimer();
+        runBtn.disabled = false;
+        runBtn.textContent = "İşi Başlat";
       }
     }
 
