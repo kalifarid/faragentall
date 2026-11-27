@@ -6,87 +6,154 @@
   <title>FARAGENTALL</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: rgba(15, 23, 42, 0.78);
-      --surface-strong: rgba(10, 16, 30, 0.92);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.45);
+      --bg: #050811;
+      --card: rgba(13, 20, 38, 0.76);
+      --card-dark: rgba(7, 11, 22, 0.92);
+      --line: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --violet: #818cf8;
-      --emerald: #34d399;
-      --rose: #fb7185;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --mint: #34d399;
+      --coral: #fb7185;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
-        radial-gradient(ellipse 55% 40% at 90% 15%, rgba(129, 140, 248, 0.14), transparent 60%),
-        var(--bg);
-      padding: 28px 16px 40px;
+      background-color: var(--bg);
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    .app-shell {
+    /* Dinamik hərəkətli fon qatı */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(129, 140, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.08), transparent 50%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.55;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: 10%;
+      background: rgba(34, 211, 238, 0.24);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 15%;
+      right: 8%;
+      background: rgba(129, 140, 248, 0.24);
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      bottom: -90px;
+      left: 42%;
+      background: rgba(52, 211, 153, 0.16);
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(28px, -22px) scale(1.08); }
+      100% { transform: translate(-24px, 18px) scale(0.96); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    .container {
       width: 100%;
       max-width: 1020px;
       margin: 0 auto;
+      padding: 28px 16px 36px;
       flex: 1;
     }
 
-    .header {
+    .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
-    .brand-box {
+    .brand {
       display: flex;
       align-items: center;
       gap: 14px;
     }
 
-    .brand-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #04101f;
+    .badge-logo {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #04101d;
       font-weight: 900;
       font-size: 16px;
-      letter-spacing: 0.5px;
       display: grid;
       place-items: center;
-      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+      transition: transform 0.25s ease;
     }
 
-    .brand-title {
+    .badge-logo:hover {
+      transform: rotate(-4deg) scale(1.04);
+    }
+
+    .title {
       margin: 0;
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, #bae6fd, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .brand-sub {
+    .desc {
       margin: 3px 0 0;
       font-size: 13px;
       color: var(--muted);
     }
 
-    .telemetry {
+    .status-group {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -98,79 +165,79 @@
       gap: 8px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--card);
+      border: 1px solid var(--line);
       font-size: 12.5px;
       font-weight: 600;
-      color: #e2e8f0;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
-    .pulse-dot {
+    .led {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #64748b;
     }
 
-    .pulse-dot.live {
+    .led.run {
       background: var(--cyan);
-      animation: livePulse 1.3s infinite;
+      animation: ledPulse 1.1s infinite;
     }
 
-    .pulse-dot.ok {
-      background: var(--emerald);
+    .led.ok {
+      background: var(--mint);
     }
 
-    .pulse-dot.err {
-      background: var(--rose);
+    .led.err {
+      background: var(--coral);
     }
 
-    @keyframes livePulse {
-      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    @keyframes ledPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.75); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
     }
 
-    .workspace {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 20px;
       padding: 18px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
     }
 
-    .presets {
+    .quick-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
 
-    .preset-chip {
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: #cbd5e1;
+    .chip {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
     }
 
-    .preset-chip:hover {
+    .chip:hover {
       border-color: var(--cyan);
-      color: #ffffff;
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(34, 211, 238, 0.14);
+      transform: translateY(-1px);
     }
 
     textarea {
       width: 100%;
       min-height: 112px;
       border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: var(--surface-strong);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: var(--card-dark);
       color: var(--text);
       padding: 15px;
       font-size: 15px;
@@ -182,10 +249,10 @@
 
     textarea:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
     }
 
-    .controls {
+    .footer-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -194,140 +261,140 @@
       flex-wrap: wrap;
     }
 
-    .shortcut {
+    .hint {
       font-size: 12px;
       color: var(--muted);
     }
 
-    .btn-run {
+    .btn-go {
+      position: relative;
+      overflow: hidden;
       border: none;
       border-radius: 12px;
       padding: 12px 24px;
       font-size: 14.5px;
       font-weight: 700;
-      color: #051120;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #04101d;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
       cursor: pointer;
-      transition: transform 0.15s ease, filter 0.2s ease;
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 10px 26px rgba(34, 211, 238, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
     }
 
-    .btn-run:hover:not(:disabled) {
+    .btn-go:hover:not(:disabled) {
       transform: translateY(-1px);
-      filter: brightness(1.06);
+      box-shadow: 0 14px 32px rgba(34, 211, 238, 0.38);
     }
 
-    .btn-run:disabled {
+    .btn-go:disabled {
       opacity: 0.55;
       cursor: not-allowed;
       transform: none;
     }
 
-    .stage-track {
-      margin-top: 22px;
+    .stages {
+      margin-top: 20px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
 
-    @media (max-width: 720px) {
-      .stage-track {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 680px) {
+      .stages { grid-template-columns: 1fr; }
     }
 
-    .stage-box {
+    .stage-card {
       position: relative;
       overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px 17px;
+      backdrop-filter: blur(14px);
       transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
-    .stage-box.active {
+    .stage-card.active {
       border-color: var(--cyan);
       transform: translateY(-2px);
     }
 
-    .stage-box.active::after {
+    .stage-card.active::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--cyan));
-      background-size: 200% 100%;
-      animation: barMove 1.4s linear infinite;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--mint), var(--cyan));
+      background-size: 250% 100%;
+      animation: streamBar 1.3s linear infinite;
     }
 
-    @keyframes barMove {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+    @keyframes streamBar {
+      0% { background-position: 250% 0; }
+      100% { background-position: -250% 0; }
     }
 
-    .stage-box.done {
+    .stage-card.done {
       border-color: rgba(52, 211, 153, 0.45);
     }
 
-    .stage-top {
+    .stage-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 14.5px;
     }
 
-    .stage-chip {
+    .tag {
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.14);
       color: var(--muted);
     }
 
-    .stage-box.active .stage-chip {
-      background: rgba(56, 189, 248, 0.18);
+    .stage-card.active .tag {
+      background: rgba(34, 211, 238, 0.18);
       color: var(--cyan);
     }
 
-    .stage-box.done .stage-chip {
+    .stage-card.done .tag {
       background: rgba(52, 211, 153, 0.18);
-      color: var(--emerald);
+      color: var(--mint);
     }
 
-    .stage-model {
+    .stage-sub {
       margin-top: 7px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
-      min-height: 16px;
     }
 
-    .output-area {
-      margin-top: 22px;
+    .results {
+      margin-top: 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 18px;
       padding: 18px;
-      animation: riseIn 0.25s ease;
+      backdrop-filter: blur(16px);
+      animation: fadeUp 0.26s ease;
     }
 
-    @keyframes riseIn {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .panel-head {
+    .result-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -336,25 +403,21 @@
       flex-wrap: wrap;
     }
 
-    .panel-title {
+    .result-title {
       font-size: 15.5px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
-    .toolbar {
+    .btns {
       display: flex;
-      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .action-btn {
-      background: rgba(30, 41, 59, 0.9);
+    .mini-btn {
+      background: rgba(30, 41, 59, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #e2e8f0;
+      color: #f1f5f9;
       border-radius: 9px;
       padding: 6px 12px;
       font-size: 12px;
@@ -363,22 +426,21 @@
       transition: all 0.15s ease;
     }
 
-    .action-btn:hover {
+    .mini-btn:hover {
       border-color: var(--cyan);
-      color: #ffffff;
     }
 
-    .action-btn.accent {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.45);
+    .mini-btn.cyan {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: rgba(34, 211, 238, 0.45);
       color: var(--cyan);
     }
 
-    pre.code-stream {
+    pre.out-code {
       margin: 0;
       padding: 16px;
       border-radius: 13px;
-      background: var(--surface-strong);
+      background: var(--card-dark);
       border: 1px solid rgba(148, 163, 184, 0.12);
       color: #e2e8f0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -389,30 +451,30 @@
       overflow-x: auto;
     }
 
-    .final-panel {
-      border-color: var(--border-strong);
-      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55);
+    .final-box {
+      border-color: rgba(34, 211, 238, 0.48);
+      box-shadow: 0 18px 46px rgba(2, 6, 23, 0.6);
     }
 
-    .live-preview {
+    iframe.frame-view {
       width: 100%;
-      height: 420px;
+      height: 430px;
       margin-top: 14px;
       border-radius: 13px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       background: #ffffff;
     }
 
-    .error-panel {
+    .err-box {
       border-color: rgba(251, 113, 133, 0.5);
       background: rgba(136, 19, 55, 0.25);
       color: #ffe4e6;
     }
 
-    .footer-credit {
+    .credit {
       width: 100%;
       max-width: 1020px;
-      margin: 36px auto 0;
+      margin: 34px auto 0;
       padding-top: 16px;
       border-top: 1px solid rgba(148, 163, 184, 0.12);
       text-align: center;
@@ -424,225 +486,207 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="header">
-      <div class="brand-box">
-        <div class="brand-mark">FA</div>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <div class="container">
+    <header class="top">
+      <div class="brand">
+        <div class="badge-logo">FA</div>
         <div>
-          <h1 class="brand-title">FARAGENTALL</h1>
-          <p class="brand-sub">Vahid nəticə üçün birləşdirilmiş canlı icra mühiti</p>
+          <h1 class="title">FARAGENTALL</h1>
+          <p class="desc">Sürətli, axıcı və yoxlanılmış yekun nəticə sistemi</p>
         </div>
       </div>
 
-      <div class="telemetry">
+      <div class="status-group">
         <div class="pill">
-          <span id="statusDot" class="pulse-dot"></span>
-          <span id="statusLabel">Hazırdır</span>
+          <span id="led" class="led"></span>
+          <span id="statusText">Hazırdır</span>
         </div>
         <div class="pill">
-          <span id="timerLabel">0.0s</span>
+          <span id="clock">0.0s</span>
         </div>
       </div>
     </header>
 
-    <section class="workspace">
-      <div class="presets">
-        <button class="preset-chip" onclick="usePreset('Müasir və səliqəli portfolio veb-səhifəsinin tam HTML, CSS və JavaScript kodunu tək faylda hazırla.')">Veb-səhifə kodu</button>
-        <button class="preset-chip" onclick="usePreset('Şahmat üzrə 7 günlük planlı məşq və təhlil proqramını aydın və strukturlu şəkildə hazırla.')">7 günlük məşq planı</button>
-        <button class="preset-chip" onclick="usePreset('Qısa və təsirli videoçarx üçün kadr-kadr ssenari, səsləndirmə mətni və vizual göstərişlər hazırla.')">Video ssenarisi</button>
+    <section class="box">
+      <div class="quick-bar">
+        <button class="chip" onclick="fillPrompt('Müasir, animasiyalı və səliqəli veb-səhifənin (landing page) tam HTML, CSS və JS kodunu tək faylda hazırla.')">Veb-səhifə qur</button>
+        <button class="chip" onclick="fillPrompt('Şahmatda mövqe qiymətləndirmə və taktiki hesablama üçün praktiki, aydın və sistemli bələdçi hazırla.')">Praktiki bələdçi</button>
+        <button class="chip" onclick="fillPrompt('Qısa, dinamik və yaddaqalan tanıtım videosu üçün dəqiq ssenari, kadr planı və səs mətni yaz.')">Video ssenarisi</button>
       </div>
 
-      <textarea id="promptInput" placeholder="Tapşırığını aydın şəkildə yaz..."></textarea>
+      <textarea id="promptBox" placeholder="Nə yaradaq? Məsələn: sayt kodu, plan, ssenari və ya konkret həll..."></textarea>
 
-      <div class="controls">
-        <span class="shortcut">İpucu: Ctrl + Enter ilə dərhal başlat</span>
-        <button id="runBtn" class="btn-run" onclick="runPipeline()">İşi Başlat</button>
-      </div>
-    </section>
-
-    <section class="stage-track">
-      <div id="stage-1" class="stage-box">
-        <div class="stage-top">
-          <span>01 · Memar</span>
-          <span id="chip-1" class="stage-chip">Gözləyir</span>
-        </div>
-        <div id="model-1" class="stage-model">Struktur və ardıcıllıq</div>
-      </div>
-
-      <div id="stage-2" class="stage-box">
-        <div class="stage-top">
-          <span>02 · Qurucu</span>
-          <span id="chip-2" class="stage-chip">Gözləyir</span>
-        </div>
-        <div id="model-2" class="stage-model">Kod və əsas məzmun</div>
-      </div>
-
-      <div id="stage-3" class="stage-box">
-        <div class="stage-top">
-          <span>03 · Cilalayıcı</span>
-          <span id="chip-3" class="stage-chip">Gözləyir</span>
-        </div>
-        <div id="model-3" class="stage-model">Dəqiqlik və yekun forma</div>
+      <div class="footer-row">
+        <span class="hint">Ctrl + Enter ilə dərhal işə sal</span>
+        <button id="goBtn" class="btn-go" onclick="startRun()">İşi Başlat</button>
       </div>
     </section>
 
-    <section id="outputArea" class="output-area"></section>
+    <section class="stages">
+      <div id="st-1" class="stage-card">
+        <div class="stage-head">
+          <span>01 · Qurucu</span>
+          <span id="ch-1" class="tag">Gözləyir</span>
+        </div>
+        <div id="md-1" class="stage-sub">Struktur və əsas icra</div>
+      </div>
+
+      <div id="st-2" class="stage-card">
+        <div class="stage-head">
+          <span>02 · Cilalayıcı</span>
+          <span id="ch-2" class="tag">Gözləyir</span>
+        </div>
+        <div id="md-2" class="stage-sub">Keyfiyyət və yekun forma</div>
+      </div>
+    </section>
+
+    <section id="results" class="results"></section>
   </div>
 
-  <footer class="footer-credit">Creted By Humbatzada Farid</footer>
+  <footer class="credit">Creted By Humbatzada Farid</footer>
 
   <script>
-    let timerInterval = null;
-    let startTime = 0;
-    let finalOutputText = "";
+    let timerId = null;
+    let t0 = 0;
+    let lastFinalText = "";
 
-    function usePreset(text) {
-      const input = document.getElementById("promptInput");
-      input.value = text;
-      input.focus();
+    function fillPrompt(val) {
+      const box = document.getElementById("promptBox");
+      box.value = val;
+      box.focus();
     }
 
-    document.getElementById("promptInput").addEventListener("keydown", (e) => {
+    document.getElementById("promptBox").addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
-        runPipeline();
+        startRun();
       }
     });
 
-    function setHeaderState(dotClass, text) {
-      const dot = document.getElementById("statusDot");
-      const label = document.getElementById("statusLabel");
-      dot.className = "pulse-dot" + (dotClass ? " " + dotClass : "");
-      label.textContent = text;
+    function setStatus(stateClass, text) {
+      document.getElementById("led").className = "led" + (stateClass ? " " + stateClass : "");
+      document.getElementById("statusText").textContent = text;
     }
 
-    function startTimer() {
-      stopTimer();
-      startTime = performance.now();
-      const timerEl = document.getElementById("timerLabel");
-      timerEl.textContent = "0.0s";
-      timerInterval = setInterval(() => {
-        const sec = ((performance.now() - startTime) / 1000).toFixed(1);
-        timerEl.textContent = sec + "s";
+    function beginClock() {
+      stopClock();
+      t0 = performance.now();
+      const el = document.getElementById("clock");
+      el.textContent = "0.0s";
+      timerId = setInterval(() => {
+        el.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
       }, 100);
     }
 
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
+    function stopClock() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
       }
     }
 
-    function resetUI() {
-      finalOutputText = "";
-      document.getElementById("outputArea").innerHTML = "";
-      for (let i = 1; i <= 3; i++) {
-        document.getElementById("stage-" + i).className = "stage-box";
-        document.getElementById("chip-" + i).className = "stage-chip";
-        document.getElementById("chip-" + i).textContent = "Gözləyir";
+    function resetBoard() {
+      lastFinalText = "";
+      document.getElementById("results").innerHTML = "";
+      for (let i = 1; i <= 2; i++) {
+        document.getElementById("st-" + i).className = "stage-card";
+        document.getElementById("ch-" + i).className = "tag";
+        document.getElementById("ch-" + i).textContent = "Gözləyir";
       }
-      document.getElementById("model-1").textContent = "Struktur və ardıcıllıq";
-      document.getElementById("model-2").textContent = "Kod və əsas məzmun";
-      document.getElementById("model-3").textContent = "Dəqiqlik və yekun forma";
+      document.getElementById("md-1").textContent = "Struktur və əsas icra";
+      document.getElementById("md-2").textContent = "Keyfiyyət və yekun forma";
     }
 
-    function updateStage(stage, state, modelName) {
-      const box = document.getElementById("stage-" + stage);
-      const chip = document.getElementById("chip-" + stage);
-      const modelEl = document.getElementById("model-" + stage);
-      if (!box || !chip) return;
+    function setStage(num, mode, modelLabel) {
+      const card = document.getElementById("st-" + num);
+      const chip = document.getElementById("ch-" + num);
+      const sub = document.getElementById("md-" + num);
+      if (!card || !chip) return;
 
-      box.className = "stage-box " + state;
-      chip.className = "stage-chip";
-      if (state === "active") {
-        chip.textContent = "İcra olunur";
-      } else if (state === "done") {
-        chip.textContent = "Hazırdır";
-      }
-      if (modelName && modelEl) {
-        modelEl.textContent = modelName;
-      }
+      card.className = "stage-card " + mode;
+      chip.className = "tag";
+      if (mode === "active") chip.textContent = "İşləyir";
+      if (mode === "done") chip.textContent = "Hazırdır";
+      if (modelLabel && sub) sub.textContent = modelLabel;
     }
 
-    function streamIntoElement(el, text) {
+    function fastType(el, content) {
       return new Promise((resolve) => {
-        const total = text.length;
-        if (!total) {
+        const len = content.length;
+        if (!len) {
           el.textContent = "";
           return resolve();
         }
-        let pos = 0;
-        const step = total > 2400 ? 48 : total > 900 ? 24 : 10;
-        const id = setInterval(() => {
-          pos = Math.min(total, pos + step);
-          el.textContent = text.slice(0, pos);
-          if (pos >= total) {
-            clearInterval(id);
+        let idx = 0;
+        const step = len > 2500 ? 90 : len > 900 ? 45 : 20;
+        const handle = setInterval(() => {
+          idx = Math.min(len, idx + step);
+          el.textContent = content.slice(0, idx);
+          if (idx >= len) {
+            clearInterval(handle);
             resolve();
           }
-        }, 14);
+        }, 10);
       });
     }
 
-    function extractHtmlCode(text) {
-      const block = text.match(/```html\s*([\s\S]*?)```/i);
-      if (block && block[1]) return block[1].trim();
-      const rawHtml = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
-      if (rawHtml) return rawHtml[0].trim();
+    function findHtml(text) {
+      const fenced = text.match(/```html\s*([\s\S]*?)```/i);
+      if (fenced && fenced[1]) return fenced[1].trim();
+      const raw = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      if (raw) return raw[0].trim();
       return null;
     }
 
-    function copyText(text, btn) {
-      navigator.clipboard.writeText(text).then(() => {
-        const old = btn.textContent;
-        btn.textContent = "Kopyalandı";
-        setTimeout(() => { btn.textContent = old; }, 1400);
-      });
-    }
-
-    function downloadText(filename, content) {
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function toggleLivePreview(containerId, htmlCode) {
-      const host = document.getElementById(containerId);
-      if (!host) return;
-      const existing = host.querySelector("iframe.live-preview");
+    function toggleFrame(targetId, htmlCode) {
+      const wrap = document.getElementById(targetId);
+      if (!wrap) return;
+      const existing = wrap.querySelector("iframe.frame-view");
       if (existing) {
         existing.remove();
         return;
       }
-      const frame = document.createElement("iframe");
-      frame.className = "live-preview";
-      frame.sandbox = "allow-scripts";
-      frame.srcdoc = htmlCode;
-      host.appendChild(frame);
+      const iframe = document.createElement("iframe");
+      iframe.className = "frame-view";
+      iframe.sandbox = "allow-scripts";
+      iframe.srcdoc = htmlCode;
+      wrap.appendChild(iframe);
     }
 
-    async function runPipeline() {
-      const prompt = document.getElementById("promptInput").value.trim();
-      const runBtn = document.getElementById("runBtn");
-      const outputArea = document.getElementById("outputArea");
+    function downloadFile(name, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function startRun() {
+      const prompt = document.getElementById("promptBox").value.trim();
+      const btn = document.getElementById("goBtn");
+      const results = document.getElementById("results");
 
       if (!prompt) {
-        document.getElementById("promptInput").focus();
+        document.getElementById("promptBox").focus();
         return;
       }
 
-      resetUI();
-      runBtn.disabled = true;
-      runBtn.textContent = "İcra gedir...";
-      setHeaderState("live", "İşləyir");
-      startTimer();
+      resetBoard();
+      btn.disabled = true;
+      btn.textContent = "İşləyir...";
+      setStatus("run", "İcra gedir");
+      beginClock();
 
-      const panels = {};
+      const stagePanels = {};
 
       try {
         const res = await fetch("/api/stream", {
@@ -652,8 +696,8 @@
         });
 
         if (!res.ok || !res.body) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || "Sorğu icra edilə bilmədi.");
+          const errObj = await res.json().catch(() => ({}));
+          throw new Error(errObj.error || "Cavab alınmadı.");
         }
 
         const reader = res.body.getReader();
@@ -665,110 +709,115 @@
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() || "";
+          const chunks = buffer.split("\n\n");
+          buffer = chunks.pop() || "";
 
-          for (const frame of frames) {
-            const lines = frame.split("\n");
+          for (const chunk of chunks) {
+            const lines = chunk.split("\n");
             for (const line of lines) {
               if (!line.startsWith("data: ")) continue;
               const raw = line.slice(6).trim();
               if (!raw || raw === "{}") continue;
 
-              const evt = JSON.parse(raw);
+              const ev = JSON.parse(raw);
 
-              if (evt.type === "stage_start") {
-                updateStage(evt.stage, "active");
-                setHeaderState("live", `${evt.title} işləyir`);
+              if (ev.type === "stage_start") {
+                setStage(ev.stage, "active");
+                setStatus("run", `${ev.title} işləyir`);
 
-                const panel = document.createElement("div");
-                panel.className = "panel";
-                panel.innerHTML = `
-                  <div class="panel-head">
-                    <span class="panel-title">0${evt.stage} · ${escapeHtml(evt.title)}</span>
+                const card = document.createElement("div");
+                card.className = "result-card";
+                card.innerHTML = `
+                  <div class="result-head">
+                    <span class="result-title">0${ev.stage} · ${esc(ev.title)}</span>
                     <span class="pill" style="padding:4px 10px;font-size:11.5px;">Aktiv</span>
                   </div>
-                  <pre class="code-stream">...</pre>
+                  <pre class="out-code">...</pre>
                 `;
-                outputArea.appendChild(panel);
-                panels[evt.stage] = panel;
+                results.appendChild(card);
+                stagePanels[ev.stage] = card;
               }
 
-              if (evt.type === "stage_done") {
-                updateStage(evt.stage, "done", evt.model);
-                const panel = panels[evt.stage];
-                if (panel) {
-                  const badge = panel.querySelector(".pill");
-                  if (badge) badge.textContent = evt.model || "Hazır";
-                  const pre = panel.querySelector("pre.code-stream");
-                  await streamIntoElement(pre, evt.content || "");
+              if (ev.type === "stage_done") {
+                setStage(ev.stage, "done", ev.model);
+                const card = stagePanels[ev.stage];
+                if (card) {
+                  const badge = card.querySelector(".pill");
+                  if (badge) badge.textContent = ev.model || "Hazır";
+                  const pre = card.querySelector("pre.out-code");
+                  await fastType(pre, ev.content || "");
                 }
               }
 
-              if (evt.type === "final") {
-                finalOutputText = evt.finalAnswer || "";
-                const htmlCode = extractHtmlCode(finalOutputText);
+              if (ev.type === "final") {
+                lastFinalText = ev.finalAnswer || "";
+                const htmlFound = findHtml(lastFinalText);
 
-                const finalPanel = document.createElement("div");
-                finalPanel.className = "panel final-panel";
-                finalPanel.id = "finalPanel";
+                const finalCard = document.createElement("div");
+                finalCard.className = "result-card final-box";
+                finalCard.id = "finalCard";
 
-                finalPanel.innerHTML = `
-                  <div class="panel-head">
-                    <span class="panel-title">Yekun Nəticə</span>
-                    <div class="toolbar">
-                      ${htmlCode ? `<button class="action-btn accent" id="btnPreview">Canlı Önizləmə</button>` : ""}
-                      <button class="action-btn" id="btnCopy">Kopyala</button>
-                      <button class="action-btn" id="btnDownload">${htmlCode ? "HTML Yüklə" : "Mətni Yüklə"}</button>
+                finalCard.innerHTML = `
+                  <div class="result-head">
+                    <span class="result-title">Yekun Nəticə</span>
+                    <div class="btns">
+                      ${htmlFound ? `<button class="mini-btn cyan" id="previewToggle">Canlı Önizləmə</button>` : ""}
+                      <button class="mini-btn" id="copyBtn">Kopyala</button>
+                      <button class="mini-btn" id="saveBtn">${htmlFound ? "HTML Yüklə" : "Yüklə"}</button>
                     </div>
                   </div>
-                  <pre class="code-stream" id="finalStream"></pre>
+                  <pre class="out-code" id="finalCode"></pre>
                 `;
-                outputArea.appendChild(finalPanel);
+                results.appendChild(finalCard);
 
-                document.getElementById("btnCopy").addEventListener("click", (e) => {
-                  copyText(finalOutputText, e.currentTarget);
+                document.getElementById("copyBtn").addEventListener("click", (e) => {
+                  navigator.clipboard.writeText(lastFinalText).then(() => {
+                    const b = e.currentTarget;
+                    const old = b.textContent;
+                    b.textContent = "Kopyalandı";
+                    setTimeout(() => { b.textContent = old; }, 1300);
+                  });
                 });
 
-                document.getElementById("btnDownload").addEventListener("click", () => {
-                  if (htmlCode) {
-                    downloadText("faragentall-output.html", htmlCode);
+                document.getElementById("saveBtn").addEventListener("click", () => {
+                  if (htmlFound) {
+                    downloadFile("faragentall-page.html", htmlFound);
                   } else {
-                    downloadText("faragentall-output.txt", finalOutputText);
+                    downloadFile("faragentall-result.txt", lastFinalText);
                   }
                 });
 
-                if (htmlCode) {
-                  document.getElementById("btnPreview").addEventListener("click", () => {
-                    toggleLivePreview("finalPanel", htmlCode);
+                if (htmlFound) {
+                  document.getElementById("previewToggle").addEventListener("click", () => {
+                    toggleFrame("finalCard", htmlFound);
                   });
                 }
 
-                await streamIntoElement(document.getElementById("finalStream"), finalOutputText);
-                setHeaderState("ok", "Tamamlandı");
+                await fastType(document.getElementById("finalCode"), lastFinalText);
+                setStatus("ok", "Hazırdır");
               }
 
-              if (evt.type === "error") {
-                throw new Error(evt.error);
+              if (ev.type === "error") {
+                throw new Error(ev.error);
               }
             }
           }
         }
       } catch (err) {
-        setHeaderState("err", "Xəta");
-        const errPanel = document.createElement("div");
-        errPanel.className = "panel error-panel";
-        errPanel.innerHTML = `<pre class="code-stream" style="background:transparent;border:none;color:inherit;">${escapeHtml(err.message)}</pre>`;
-        outputArea.appendChild(errPanel);
+        setStatus("err", "Xəta");
+        const errCard = document.createElement("div");
+        errCard.className = "result-card err-box";
+        errCard.innerHTML = `<pre class="out-code" style="background:transparent;border:none;color:inherit;">${esc(err.message)}</pre>`;
+        results.appendChild(errCard);
       } finally {
-        stopTimer();
-        runBtn.disabled = false;
-        runBtn.textContent = "İşi Başlat";
+        stopClock();
+        btn.disabled = false;
+        btn.textContent = "İşi Başlat";
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
+    function esc(s) {
+      return String(s || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
