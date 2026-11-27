@@ -1,45 +1,99 @@
 const { askSmartAI } = require("./router");
 
-async function runFarAgentAll(goal) {
-  const logs = [];
-
-  // 1. Planlayıcı Agent
-  const planner = await askSmartAI(
-    "Sən FARAGENTALL sisteminin Planlayıcı Agentisən. İstifadəçinin tapşırığını təhlil et, aydın icra planı və lazım olan komponentlərin/addımların siyahısını qur.",
-    goal
-  );
-  logs.push({
-    agent: "1. Planlayıcı Agent",
-    model: planner.model,
-    output: planner.text
-  });
-
-  // 2. İcraçı Agent (Kod / Mətn / Struktur / Ssenari)
-  const executor = await askSmartAI(
-    "Sən FARAGENTALL sisteminin əsas İcraçı Agentisən. Planlayıcının planına əsasən istifadəçinin istədiyi işi tam, praktiki və işlək şəkildə yerinə yetir (kod lazımdırsa tam kod, sayt/layihə lazımdırsa tam struktur və kod, video lazımdırsa tam ssenari/montaj/generasiya planı və kodu ver).",
-    `Əsas Tapşırıq: ${goal}\n\nPlanlayıcının Planı:\n${planner.text}`
-  );
-  logs.push({
-    agent: "2. İcraçı Agent",
-    model: executor.model,
-    output: executor.text
-  });
-
-  // 3. Yoxlayıcı & Təqdimatçı Agent
-  const reviewer = await askSmartAI(
-    "Sən Keyfiyyət Nəzarətçisi və Yekun Təqdimat Agentisən. İcraçı Agentin işində boşluq və ya səhv varsa düzəlt, onu ən aydın, səliqəli və istifadəyə hazır YEKUN nəticə kimi təqdim et.",
-    `Əsas Tapşırıq: ${goal}\n\nİcraçı Agentin Nəticəsi:\n${executor.text}`
-  );
-  logs.push({
-    agent: "3. Yoxlayıcı & Yekun Nəticə",
-    model: reviewer.model,
-    output: reviewer.text
-  });
-
-  return {
-    finalAnswer: reviewer.text,
-    logs
+async function runFarAgentAllStream(goal, onEvent) {
+  const cleanGoal = String(goal || "").trim();
+  const emit = (payload) => {
+    if (typeof onEvent === "function") onEvent(payload);
   };
+
+  emit({
+    type: "stage_start",
+    stage: 1,
+    totalStages: 3,
+    title: "Memar & Planlayıcı",
+    why: "Tapşırığın məqsədini dəqiqləşdirmək, artıq sözləri atmaq və icra ardıcıllığını qurmaq üçün."
+  });
+
+  const planRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Memar və Planlayıcı rolundasan.",
+      "İstifadəçinin tapşırığını təhlil et və İcraçıya qısa, aydın, birbaşa işə yarayan icra planı ver.",
+      "Təbii, səlis və düzgün Azərbaycan dilində yaz. Boş şablon cümlələr yazma."
+    ].join(" "),
+    cleanGoal
+  );
+
+  emit({
+    type: "stage_done",
+    stage: 1,
+    totalStages: 3,
+    title: "Memar & Planlayıcı",
+    model: planRes.model,
+    why: "İcraçı komandanın çaşmadan birbaşa hədəfə işləməsi üçün plan hazırlandı.",
+    content: planRes.text
+  });
+
+  emit({
+    type: "stage_start",
+    stage: 2,
+    totalStages: 3,
+    title: "Qurucu & İcraçı",
+    why: "Plan əsasında real nəticəni (kod, sayt strukturu, ssenari, plan və ya mətn) qurmaq üçün."
+  });
+
+  const buildRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Qurucu və İcraçı rolundasan.",
+      "Memarın planına əsaslanaraq istifadəçinin istədiyi nəticəni sıfırdan, tam və praktik şəkildə yarat.",
+      "Əgər kod/sayt istənilibsə, təmiz, işlək kod yaz və nəyi niyə yazdığını qısa izah et.",
+      "Düzgün orfoqrafiya və səlis Azərbaycan dili ilə yaz."
+    ].join(" "),
+    `İstifadəçi tapşırığı:\n${cleanGoal}\n\nMemarın planı:\n${planRes.text}`
+  );
+
+  emit({
+    type: "stage_done",
+    stage: 2,
+    totalStages: 3,
+    title: "Qurucu & İcraçı",
+    model: buildRes.model,
+    why: "İlkin işlək versiya quruldu; indi keyfiyyət, orfoqrafiya və tamlıq yoxlanışı aparılacaq.",
+    content: buildRes.text
+  });
+
+  emit({
+    type: "stage_start",
+    stage: 3,
+    totalStages: 3,
+    title: "Cilalayıcı & Yekunlaşdırıcı",
+    why: "Qurucunun çıxardığı nəticədə boşluq, səhv və ya üslub qüsuru varsa aradan qaldırıb tək yekun nəticə vermək üçün."
+  });
+
+  const polishRes = await askSmartAI(
+    [
+      "Sən FARAGENTALL komandasının Cilalayıcı və Yekunlaşdırıcı rolundasan.",
+      "Qurucunun hazırladığı işi götür, səhvləri və qeyri-dəqiqlikləri düzəlt, təmiz və səliqəli Azərbaycan dilində cilala.",
+      "Müqayisə aparma, 'model 1 belə dedi, model 2 elə dedi' kimi ifadələr işlətmə. Sadəcə birləşdirilmiş, tamamlanmış və istifadəyə hazır yekun nəticəni təqdim et."
+    ].join(" "),
+    `İstifadəçi tapşırığı:\n${cleanGoal}\n\nQurucunun nəticəsi:\n${buildRes.text}`
+  );
+
+  emit({
+    type: "stage_done",
+    stage: 3,
+    totalStages: 3,
+    title: "Cilalayıcı & Yekunlaşdırıcı",
+    model: polishRes.model,
+    why: "Nəticə yoxlanıldı, səliqəyə salındı və istifadəyə hazır yekun forma verildi.",
+    content: polishRes.text
+  });
+
+  emit({
+    type: "final",
+    finalAnswer: polishRes.text
+  });
+
+  return polishRes.text;
 }
 
-module.exports = { runFarAgentAll };
+module.exports = { runFarAgentAllStream };
